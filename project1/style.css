@@ -1,0 +1,39 @@
+/* Basic Reset */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    max-width: 800px;
+    margin: 0 auto; /* Centers the page content */
+    padding: 20px;
+}
+
+header {
+    text-align: center;
+    padding: 2rem 0;
+}
+
+section {
+    margin-bottom: 2rem;
+}
+
+img {
+    max-width: 100%; /* Ensures image never overflows container */
+    height: auto;
+    border-radius: 8px; /* Adds a clean, rounded aesthetic */
+    display: block;
+    margin: 10px 0;
+}
+
+footer {
+    text-align: center;
+    font-size: 0.9rem;
+    border-top: 1px solid #ccc;
+    padding-top: 1rem;
+}

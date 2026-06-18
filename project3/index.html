@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Full CRUD Application</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; max-width: 600px; }
+        .box { border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 5px; }
+        h3 { margin-top: 0; }
+    </style>
+</head>
+<body>
+
+    <h2>Full CRUD Application</h2>
+
+    <div class="box">
+        <h3>1. Create (Add User)</h3>
+        <input id="createName" placeholder="Enter name">
+        <button onclick="createUser()">Save User</button>
+    </div>
+
+    <div class="box">
+        <h3>2. Read (Get All Users)</h3>
+        <button onclick="readUsers()">Fetch Users from DB</button>
+        <pre id="userList">Users will show up here...</pre>
+    </div>
+
+    <div class="box">
+        <h3>3. Update (Change Name)</h3>
+        <input id="updateId" placeholder="Paste User ID here"><br><br>
+        <input id="updateName" placeholder="Enter new name">
+        <button onclick="updateUser()">Update Name</button>
+    </div>
+
+    <div class="box">
+        <h3>4. Delete (Remove User)</h3>
+        <input id="deleteId" placeholder="Paste User ID here">
+        <button onclick="deleteUser()">Delete User</button>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+
+        // CREATE
+        async function createUser() {
+            const name = document.getElementById('createName').value;
+            const res = await fetch(`${API_URL}/add-user`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            const data = await res.json();
+            alert(data.message);
+            readUsers(); // Refresh list automatically
+        }
+
+        // READ
+        async function readUsers() {
+            const res = await fetch(`${API_URL}/get-users`);
+            const data = await res.json();
+            // Displays data neatly on the page so you can copy the ID strings
+            document.getElementById('userList').textContent = JSON.stringify(data, null, 2);
+        }
+
+        // UPDATE
+        async function updateUser() {
+            const id = document.getElementById('updateId').value;
+            const newName = document.getElementById('updateName').value;
+            const res = await fetch(`${API_URL}/update-user/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ newName })
+            });
+            const data = await res.json();
+            alert(data.message);
+            readUsers();
+        }
+
+        // DELETE
+        async function deleteUser() {
+            const id = document.getElementById('deleteId').value;
+            const res = await fetch(`${API_URL}/delete-user/${id}`, {
+                method: 'DELETE'
+            });
+            const data = await res.json();
+            alert(data.message);
+            readUsers();
+        }
+    </script>
+</body>
+</html>

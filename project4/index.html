@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Simulated Indian Weather Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #e0f2f1; margin: 0; padding: 20px; display: flex; justify-content: center; min-height: 100vh; box-sizing: border-box; overflow-x: hidden; position: relative; }
+        .dashboard { background: rgba(255, 255, 255, 0.92); padding: 25px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); width: 100%; max-width: 500px; text-align: center; z-index: 10; backdrop-filter: blur(5px); height: fit-content; }
+        .search-box { display: flex; margin-bottom: 15px; }
+        input { flex: 1; padding: 12px; border: 2px solid #ccc; border-radius: 8px 0 0 8px; font-size: 1rem; outline: none; }
+        button { padding: 12px 20px; background: #007bff; color: white; border: none; border-radius: 0 8px 8px 0; cursor: pointer; font-size: 1rem; }
+        
+        .city-directory { background: #f1f3f4; padding: 12px; border-radius: 8px; margin-bottom: 20px; text-align: left; }
+        .directory-title { font-size: 0.9rem; color: #444; font-weight: bold; margin-bottom: 6px; }
+        .city-tags { display: flex; flex-wrap: wrap; gap: 6px; max-height: 140px; overflow-y: auto; padding-right: 4px; }
+        .tag { background: #e8eaed; padding: 4px 8px; border-radius: 4px; font-weight: 500; font-size: 0.8rem; color: #3c4043; cursor: pointer; transition: background 0.15s; }
+        .tag:hover { background: #dadce0; }
+
+        .error-box { display: none; background: #ffebee; color: #c62828; padding: 12px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ef9a9a; text-align: left; }
+        .weather-info { display: none; margin-top: 25px; }
+        .city-title { font-size: 1.8rem; margin: 0; color: #333; }
+        .temp-display { font-size: 3.5rem; font-weight: bold; margin: 10px 0; color: #111; }
+        .condition { font-size: 1.2rem; color: #666; font-weight: 600; text-transform: uppercase; }
+        .meta-data { display: flex; justify-content: space-around; margin: 20px 0; background: #f8f9fa; padding: 10px; border-radius: 8px; }
+        .advice-box { background: #e3f2fd; padding: 15px; border-radius: 8px; font-style: italic; color: #0d47a1; }
+
+        /* Effects Engine CSS */
+        #weatherBackground { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; overflow: hidden; transition: background 0.8s ease; }
+        .cloud { position: absolute; background: rgba(255, 255, 255, 0.8); width: 150px; height: 50px; border-radius: 50px; animation: floatClouds 25s linear infinite; opacity: 0.7; }
+        .cloud::before, .cloud::after { content: ''; position: absolute; background: rgba(255, 255, 255, 0.8); width: 70px; height: 70px; border-radius: 50%; top: -30px; left: 20px; }
+        .cloud::after { width: 90px; height: 90px; top: -45px; left: 50px; }
+        @keyframes floatClouds { from { left: -200px; } to { left: 100vw; } }
+        .drop { position: absolute; background: linear-gradient(transparent, #7af); width: 2px; height: 40px; opacity: 0.7; animation: fallRain 1s linear infinite; }
+        @keyframes fallRain { 0% { transform: translateY(-100px); } 100% { transform: translateY(100vh); } }
+        .flake { position: absolute; background: white; border-radius: 50%; width: 8px; height: 8px; opacity: 0.9; animation: fallSnow 4s linear infinite; }
+        @keyframes fallSnow { 0% { transform: translateY(-20px) translateX(0); } 50% { transform: translateY(50vh) translateX(20px); } 100% { transform: translateY(100vh) translateX(-20px); } }
+        .sun-ray { position: absolute; top: -50px; right: -50px; background: radial-gradient(circle, rgba(255,235,59,0.6) 0%, rgba(255,235,59,0) 70%); width: 400px; height: 400px; border-radius: 50%; animation: pulseSun 4s ease-in-out infinite alternate; }
+        @keyframes pulseSun { 0% { transform: scale(0.9); opacity: 0.7; } 100% { transform: scale(1.1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="weatherBackground"></div>
+
+    <div class="dashboard">
+        <h2>All India Weather Tracker</h2>
+        
+        <div class="city-directory">
+            <div class="directory-title">Select from 50 Available Indian Cities:</div>
+            <div class="city-tags" id="tagContainer"></div>
+        </div>
+        
+        <div id="errorBox" class="error-box"></div>
+
+        <div class="search-box">
+            <input id="cityInput" placeholder="Type or click an Indian city...">
+            <button onclick="getWeather()">Search</button>
+        </div>
+
+        <div id="weatherInfo" class="weather-info">
+            <h3 id="uiCity" class="city-title">City Name</h3>
+            <div id="uiTemp" class="temp-display">0°C</div>
+            <div id="uiCondition" class="condition">Condition</div>
+            
+            <div class="meta-data">
+                <div><strong>Humidity:</strong> <span id="uiHumidity">0%</span></div>
+            </div>
+
+            <div id="uiAdvice" class="advice-box">Dashboard recommendations show up here.</div>
+        </div>
+    </div>
+
+    <script>
+        // Array updated completely with 50 Indian Cities
+        const indianCitiesList = [
+            "Agra", "Ahmedabad", "Auli", "Badrinath", "Bengaluru", "Bhopal", "Bhubaneswar", "Chandigarh", "Chennai", "Cherrapunji",
+            "Coimbatore", "Darjeeling", "Dehradun", "Delhi", "Dharamshala", "Gangtok", "Goa", "Gulmarg", "Guwahati", "Hyderabad",
+            "Imphal", "Indore", "Jaipur", "Jakarta", "Jodhpur", "Kedarnath", "Kochi", "Kolkata", "Ladakh", "Leh",
+            "Lucknow", "Madurai", "Manali", "Mangaluru", "Mumbai", "Munnar", "Mysuru", "Nagpur", "Ooty", "Patna",
+            "Pune", "Raipur", "Ranchi", "Shimla", "Shillong", "Srinagar", "Surat", "Tawang", "Thiruvananthapuram", "Varanasi", "Visakhapatnam"
+        ];
+
+        // Loop to inject tags alphabetically
+        const tagContainer = document.getElementById('tagContainer');
+        indianCitiesList.sort().forEach(city => {
+            const span = document.createElement('span');
+            span.className = 'tag';
+            span.textContent = city;
+            span.onclick = () => quickSearch(city);
+            tagContainer.appendChild(span);
+        });
+
+        function quickSearch(cityName) {
+            document.getElementById('cityInput').value = cityName;
+            getWeather();
+        }
+
+        function renderBackgroundEffects(condition) {
+            const bg = document.getElementById('weatherBackground');
+            bg.innerHTML = ''; 
+
+            if (condition === "Sunny") {
+                bg.style.backgroundColor = "#fff9c4"; 
+                const sun = document.createElement('div');
+                sun.className = 'sun-ray';
+                bg.appendChild(sun);
+            } 
+            else if (condition === "Cloudy") {
+                bg.style.backgroundColor = "#e1f5fe"; 
+                for (let i = 0; i < 3; i++) {
+                    const cloud = document.createElement('div');
+                    cloud.className = 'cloud';
+                    cloud.style.top = `${10 + (i * 25)}%`;
+                    cloud.style.animationDelay = `${i * 4}s`;
+                    bg.appendChild(cloud);
+                }
+            } 
+            else if (condition === "Rainy") {
+                bg.style.backgroundColor = "#cfd8dc"; 
+                for (let i = 0; i < 40; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'drop';
+                    drop.style.left = `${Math.random() * 100}vw`;
+                    drop.style.animationDelay = `${Math.random() * 1}s`;
+                    bg.appendChild(drop);
+                }
+            } 
+            else if (condition === "Snowy") {
+                bg.style.backgroundColor = "#eceff1"; 
+                for (let i = 0; i < 30; i++) {
+                    const flake = document.createElement('div');
+                    flake.className = 'flake';
+                    flake.style.left = `${Math.random() * 100}vw`;
+                    flake.style.animationDelay = `${Math.random() * 4}s`;
+                    bg.appendChild(flake);
+                }
+            }
+        }
+
+        async function getWeather() {
+            const errorBox = document.getElementById('errorBox');
+            const weatherInfo = document.getElementById('weatherInfo');
+            const cityInput = document.getElementById('cityInput').value;
+
+            errorBox.style.display = 'none';
+            weatherInfo.style.display = 'none';
+
+            try {
+                const response = await fetch('http://localhost:5000/api/weather', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ city: cityInput })
+                });
+
+                const contentType = response.headers.get("content-type");
+                if (!contentType || !contentType.includes("application/json")) {
+                    throw new Error(`Server returned non-JSON response.`);
+                }
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Failed to retrieve weather data.");
+                }
+
+                document.getElementById('uiCity').textContent = data.cityName;
+                document.getElementById('uiTemp').textContent = `${data.temp}°C`;
+                document.getElementById('uiCondition').textContent = data.condition;
+                document.getElementById('uiHumidity').textContent = data.humidity;
+                document.getElementById('uiAdvice').textContent = data.advice;
+
+                renderBackgroundEffects(data.condition);
+                weatherInfo.style.display = 'block';
+
+            } catch (err) {
+                document.getElementById('weatherBackground').innerHTML = ''; 
+                document.getElementById('weatherBackground').style.backgroundColor = "#e0f2f1";
+                errorBox.textContent = err.message;
+                errorBox.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

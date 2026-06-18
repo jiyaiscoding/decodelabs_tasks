@@ -1,0 +1,35 @@
+# Indian Weather Dashboard Simulator
+
+This is a simple, full-stack website that displays the weather for 50 different cities. Instead of using a real weather database, it simulates the data using a list of cities saved directly on the server. The background color of the page automatically changes depending on the city's climate: Sunny, Cloudy, Rainy, or Snowy.
+
+# What This Project Accomplishes
+This project successfully proves you can build the three core parts of a full-stack web app:
+
+Frontend to Backend Communication: When you click a city name on the webpage, the frontend sends a background message (a request) containing the city name over to the server.
+
+Live Updates Without Refreshing: The webpage waits for the server's reply and instantly changes the text (temperature, advice) and background color on the screen. The user never has to manually refresh the browser.
+
+Smart Error Handling: If someone types a city that isn’t on the list or leaves the search bar blank, the server sends a warning code. The webpage catches this warning and shows a clean, red alert box instead of breaking down or crashing.
+
+# Core Skills You Practiced
+Asynchronous Coding: Using fetch and async/await so the webpage stays fast and responsive while waiting for the server to reply.
+
+Working with Data (JSON): Bundling up and reading information packages exchanged between the frontend and the backend.
+
+Full-Stack Logic: Understanding how a user action on a browser (frontend) travels through a network to trigger a reaction on a computer server (backend).
+
+# The Technology Used
+The Webpage (Frontend): Plain HTML, CSS for the layout and smooth color transitions, and standard JavaScript.
+
+The Server (Backend): Node.js running the Express framework to handle network paths.
+
+The Database: A simple JavaScript list saved directly inside the server's temporary memory (RAM).
+
+# Project Folders 
+project4/               #weather-simulator
+├── node_modules/       # Downloaded helper files that make the server work
+├── index.html          # The actual website you see in the browser
+├── server.js           # The backend server that holds the 50 Indian cities
+├── package.json        # The project's "shopping list" (lists dependencies)
+├── package-lock.json   # The exact "receipt" ensuring the project installs perfectly every time
+└── README.md           # This guide document
